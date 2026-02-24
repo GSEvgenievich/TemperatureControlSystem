@@ -1,0 +1,100 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:TemperatureControlSystem"
+             xmlns:converters="using:TemperatureControlSystem.Converters"
+             x:Class="TemperatureControlSystem.App">
+    
+    <Application.Resources>
+
+        <converters:DeviceTypeConverter x:Key="DeviceTypeConverter"/>
+        <converters:ChartHeightConverter x:Key="ChartHeightConverter"/>
+        <converters:SelectedBackgroundConverter x:Key="SelectedBackgroundConverter"/>
+        <converters:SelectedBorderConverter x:Key="SelectedBorderConverter"/>
+        <converters:SelectedThicknessConverter x:Key="SelectedThicknessConverter"/>
+        <converters:SelectedRowConverter x:Key="SelectedRowConverter"/>
+        <converters:ActiveColorConverter x:Key="ActiveColorConverter"/>
+        <converters:ActiveTextConverter x:Key="ActiveTextConverter"/>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+        <converters:TabWidthToBoolConverter x:Key="TabWidthToBoolConverter"/>
+        <converters:AdaptiveWidthConverter x:Key="AdaptiveWidthConverter"/>
+        <converters:ReportTypeBackgroundConverter x:Key="ReportTypeBackgroundConverter"/>
+        <converters:ObjectNotEmptyConverter x:Key="ObjectNotEmptyConverter"/>
+        <converters:BoolToColorConverter x:Key="BoolToColorConverter"/>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <converters:ReportTypeToBoolConverter x:Key="ReportTypeToBoolConverter"/>
+        <converters:HeightConverter x:Key="HeightConverter"/>
+        <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        <converters:SelectedStateConverter x:Key="SelectedStateConverter"/>
+
+        <!-- Цветовая палитра -->
+        <Color x:Key="PrimaryColor">#007ACC</Color>
+        <Color x:Key="PrimaryDarkColor">#005A9E</Color>
+        <Color x:Key="SuccessColor">#4CAF50</Color>
+        <Color x:Key="WarningColor">#FF9800</Color>
+        <Color x:Key="DangerColor">#F44336</Color>
+        <Color x:Key="InfoColor">#9C27B0</Color>
+        <Color x:Key="TextPrimary">#333333</Color>
+        <Color x:Key="TextSecondary">#666666</Color>
+        <Color x:Key="TextLight">#999999</Color>
+        <Color x:Key="BorderLight">#E0E0E0</Color>
+        <Color x:Key="BackgroundLight">#F5F5F5</Color>
+        <Color x:Key="BackgroundWhite">#FFFFFF</Color>
+        
+        <!-- Кисти -->
+        <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}"/>
+        <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource PrimaryDarkColor}"/>
+        <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}"/>
+        <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoColor}"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}"/>
+        <SolidColorBrush x:Key="TextLightBrush" Color="{StaticResource TextLight}"/>
+        <SolidColorBrush x:Key="BorderLightBrush" Color="{StaticResource BorderLight}"/>
+        <SolidColorBrush x:Key="BackgroundLightBrush" Color="{StaticResource BackgroundLight}"/>
+        <SolidColorBrush x:Key="PrimaryLightBrush" Color="#E3F2FD"/>
+        
+    </Application.Resources>
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <FluentTheme/>
+        <!-- Стили для CheckBox -->
+        <Style Selector="CheckBox /template/ Border#NormalRectangle">
+            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+        </Style>
+
+        <!-- При наведении -->
+        <Style Selector="CheckBox:pointerover /template/ Border#NormalRectangle">
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+        </Style>
+
+        <!-- При нажатии -->
+        <Style Selector="CheckBox:pressed /template/ Border#NormalRectangle">
+            <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}"/>
+        </Style>
+
+        <!-- Отмеченное состояние -->
+        <Style Selector="CheckBox:checked /template/ Border#NormalRectangle">
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryDarkBrush}"/>
+        </Style>
+
+        <!-- Стиль для галочки (белая) -->
+        <Style Selector="CheckBox /template/ ContentPresenter#CheckMark">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Application.Styles>
+</Application>
