@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TemperatureControlSystem", "TemperatureControlSystem\TemperatureControlSystem.csproj", "{B69BA86E-BBB0-447B-BFDE-1BF317922B51}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TemperatureControlSystem.Android", "TemperatureControlSystem.Android\TemperatureControlSystem.Android.csproj", "{7C2852BF-CEAD-4D69-8AFC-317D93981031}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TemperatureControlSystem.Desktop", "TemperatureControlSystem.Desktop\TemperatureControlSystem.Desktop.csproj", "{1EC6D219-32F4-43C4-85B6-6652BC25B4A8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B69BA86E-BBB0-447B-BFDE-1BF317922B51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B69BA86E-BBB0-447B-BFDE-1BF317922B51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B69BA86E-BBB0-447B-BFDE-1BF317922B51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B69BA86E-BBB0-447B-BFDE-1BF317922B51}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C2852BF-CEAD-4D69-8AFC-317D93981031}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C2852BF-CEAD-4D69-8AFC-317D93981031}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C2852BF-CEAD-4D69-8AFC-317D93981031}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{7C2852BF-CEAD-4D69-8AFC-317D93981031}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C2852BF-CEAD-4D69-8AFC-317D93981031}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C2852BF-CEAD-4D69-8AFC-317D93981031}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{1EC6D219-32F4-43C4-85B6-6652BC25B4A8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1EC6D219-32F4-43C4-85B6-6652BC25B4A8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1EC6D219-32F4-43C4-85B6-6652BC25B4A8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1EC6D219-32F4-43C4-85B6-6652BC25B4A8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
