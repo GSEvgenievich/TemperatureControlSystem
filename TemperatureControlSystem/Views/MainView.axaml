@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels"
+             xmlns:views="using:TemperatureControlSystem.Views"
+             x:Class="TemperatureControlSystem.Views.MainView">
+    
+    <Design.DataContext>
+        <vm:MainWindowViewModel />
+    </Design.DataContext>
+    
+    <Grid>
+        <ContentControl Content="{Binding CurrentViewModel}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+                    <views:LoginView DataContext="{Binding}" />
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:MainPageViewModel}">
+                    <views:MainPageView DataContext="{Binding}" />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+    </Grid>
+</UserControl>
