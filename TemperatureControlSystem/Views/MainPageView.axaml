@@ -1,0 +1,476 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels"
+             xmlns:models="using:TemperatureControlSystem.Models"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.MainPageView"
+             x:Name="ThisControl"
+             Background="{StaticResource BackgroundLightBrush}">
+    
+    <UserControl.Resources>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:MainPageViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Верхняя панель -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Информация о пользователе -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="{Binding UserFullName}" 
+                               FontSize="16" 
+                               Foreground="White" 
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding UserRole, StringFormat='({0})'}" 
+                               FontSize="14" 
+                               Foreground="#E0E0E0" 
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- ДЕСКТОП ВЕРСИЯ - кнопки -->
+                <StackPanel Grid.Column="1" 
+                            Orientation="Horizontal" 
+                            Spacing="10"
+                            IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}">
+                    
+                    <!-- Кнопка администрирования -->
+                    <Button IsVisible="{Binding IsAdmin}"
+                            Command="{Binding GoToAdminCommand}"
+                            Height="35"
+                            Background="#673AB7"
+                            Foreground="White"
+                            BorderThickness="0"
+                            CornerRadius="4"
+                            Padding="12,0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            HorizontalAlignment="Center"
+                            VerticalContentAlignment="Center">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#5E35B1"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="⚙️" FontSize="14"/>
+                            <TextBlock Text="Администрирование" FontSize="14" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Кнопка отчетов -->
+                    <Button Command="{Binding GoToReportsCommand}"
+                            Height="35"
+                            Background="#FF9800"
+                            Foreground="White"
+                            BorderThickness="0"
+                            CornerRadius="4"
+                            Padding="12,0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            HorizontalAlignment="Center"
+                            VerticalContentAlignment="Center">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#F57C00"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="📊" FontSize="14"/>
+                            <TextBlock Text="Отчеты" FontSize="14" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Кнопка истории -->
+                    <Button Command="{Binding GoToHistoryCommand}"
+                            Height="35"
+                            Background="#9C27B0"
+                            Foreground="White"
+                            BorderThickness="0"
+                            CornerRadius="4"
+                            Padding="12,0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            HorizontalAlignment="Center"
+                            VerticalContentAlignment="Center">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#8E24AA"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="📋" FontSize="14"/>
+                            <TextBlock Text="История" FontSize="14" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Кнопка выхода -->
+                    <Button Command="{Binding LogoutCommand}"
+                            Height="35"
+                            Background="Transparent"
+                            BorderBrush="White"
+                            BorderThickness="1"
+                            Foreground="White"
+                            CornerRadius="4"
+                            Padding="12,0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            HorizontalAlignment="Center"
+                            VerticalContentAlignment="Center">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                            </Style>
+                        </Button.Styles>
+                        <TextBlock Text="Выход" FontSize="14" FontWeight="SemiBold"/>
+                    </Button>
+                </StackPanel>
+
+                <!-- МОБИЛЬНАЯ ВЕРСИЯ - кнопка меню -->
+                <Button Grid.Column="1" 
+                        x:Name="MenuButton"
+                        Command="{Binding ToggleMenuCommand}"
+                        Height="40"
+                        Width="40"
+                        Background="Transparent"
+                        BorderBrush="White"
+                        BorderThickness="1"
+                        Foreground="White"
+                        CornerRadius="4"
+                        FontSize="20"
+                        Cursor="Hand"
+                        HorizontalAlignment="Center"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                    </Button.Styles>
+                    <TextBlock Text="☰" FontSize="20"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Мобильное меню -->
+        <Popup x:Name="MenuPopup" 
+               Placement="BottomEdgeAlignedRight" 
+               IsOpen="{Binding IsMenuOpen, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=MenuButton}"
+               IsLightDismissEnabled="True">
+            <Border Background="{StaticResource BackgroundWhite}" 
+                    CornerRadius="5" 
+                    Padding="10" 
+                    BorderBrush="{StaticResource PrimaryBrush}" 
+                    BorderThickness="1"
+                    BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                <StackPanel MinWidth="200" Spacing="2">
+                    
+                    <!-- Кнопка администрирования -->
+                    <Button IsVisible="{Binding IsAdmin}"
+                            Command="{Binding GoToAdminCommand}"
+                            Background="Transparent"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            BorderThickness="0"
+                            Padding="12,10"
+                            HorizontalContentAlignment="Left"
+                            Cursor="Hand">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#F5F5F5"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="⚙️" FontSize="14"/>
+                            <TextBlock Text="Администрирование" FontSize="14"/>
+                        </StackPanel>
+                    </Button>
+                    
+                    <!-- Разделитель -->
+                    <Border Height="1" 
+                            Background="{StaticResource BorderLightBrush}" 
+                            Margin="0,2"/>
+                    
+                    <!-- Кнопка отчетов -->
+                    <Button Command="{Binding GoToReportsCommand}"
+                            Background="Transparent"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            BorderThickness="0"
+                            Padding="12,10"
+                            HorizontalContentAlignment="Left"
+                            Cursor="Hand">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#F5F5F5"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="📊" FontSize="14"/>
+                            <TextBlock Text="Отчеты" FontSize="14"/>
+                        </StackPanel>
+                    </Button>
+                    
+                    <!-- Кнопка истории -->
+                    <Button Command="{Binding GoToHistoryCommand}"
+                            Background="Transparent"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            BorderThickness="0"
+                            Padding="12,10"
+                            HorizontalContentAlignment="Left"
+                            Cursor="Hand">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#F5F5F5"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="📋" FontSize="14"/>
+                            <TextBlock Text="История" FontSize="14"/>
+                        </StackPanel>
+                    </Button>
+                    
+                    <!-- Разделитель -->
+                    <Border Height="1" 
+                            Background="{StaticResource BorderLightBrush}" 
+                            Margin="0,2"/>
+                    
+                    <!-- Кнопка выхода -->
+                    <Button Command="{Binding LogoutCommand}"
+                            Background="Transparent"
+                            Foreground="{StaticResource DangerBrush}"
+                            BorderThickness="0"
+                            Padding="12,10"
+                            HorizontalContentAlignment="Left"
+                            Cursor="Hand">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#FFEBEE"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="🚪" FontSize="14"/>
+                            <TextBlock Text="Выход" FontSize="14"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- Основной контент -->
+        <ScrollViewer Grid.Row="1" 
+                      VerticalScrollBarVisibility="Auto"
+                      Background="{StaticResource BackgroundLightBrush}">
+            
+            <StackPanel Margin="20" Spacing="20">
+                
+                <!-- Статистика за сегодня -->
+                <Border Background="{StaticResource BackgroundWhite}"
+                        CornerRadius="10"
+                        Padding="15">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Статистика за сегодня" 
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <!-- Статистика в виде карточек -->
+                        <WrapPanel ItemSpacing="10" 
+                                   LineSpacing="10" 
+                                   HorizontalAlignment="Center">
+                            
+                            <!-- Всего холодильников -->
+                            <Border Background="#E3F2FD" 
+                                    CornerRadius="8" 
+                                    Padding="10" 
+                                    MinWidth="140">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding TotalRefrigeratorsCount}" 
+                                               FontSize="20" 
+                                               FontWeight="Bold" 
+                                               Foreground="{StaticResource PrimaryBrush}" 
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Всего холодильников" 
+                                               FontSize="11" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               TextAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Требуют измерения -->
+                            <Border Background="#FFF9C4" 
+                                    CornerRadius="8" 
+                                    Padding="10" 
+                                    MinWidth="140">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding NeedMeasurementCount}" 
+                                               FontSize="20" 
+                                               FontWeight="Bold" 
+                                               Foreground="#F57C00" 
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Требуют измерения" 
+                                               FontSize="11" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               TextAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Измерений за сегодня -->
+                            <Border Background="#E8F5E8" 
+                                    CornerRadius="8" 
+                                    Padding="10" 
+                                    MinWidth="140">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding TodayMeasurementsCount}" 
+                                               FontSize="20" 
+                                               FontWeight="Bold" 
+                                               Foreground="#2E7D32" 
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Измерений сегодня" 
+                                               FontSize="11" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               TextAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Текущие нарушения -->
+                            <Border Background="#FFEBEE" 
+                                    CornerRadius="8" 
+                                    Padding="10" 
+                                    MinWidth="140">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding CurrentViolationsCount}" 
+                                               FontSize="20" 
+                                               FontWeight="Bold" 
+                                               Foreground="#C62828" 
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Нарушений сейчас" 
+                                               FontSize="11" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               TextAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Список холодильников -->
+                <Border Background="{StaticResource BackgroundWhite}"
+                        CornerRadius="10"
+                        Padding="20">
+                    <StackPanel Spacing="15">
+                        <TextBlock Text="Холодильники" 
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <ItemsControl ItemsSource="{Binding Refrigerators}" 
+                                      HorizontalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel ItemSpacing="15"
+                                               LineSpacing="15"
+                                               HorizontalAlignment="Left"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:RefrigeratorInfoModel}">
+                                    <!-- Карточка холодильника -->
+                                    <Border Width="280" 
+                                            CornerRadius="10"
+                                            BorderThickness="3" 
+                                            BorderBrush="{Binding StatusColor}"
+                                            Background="{StaticResource BackgroundWhite}" 
+                                            Cursor="Hand"
+                                            Padding="15"
+                                            Tag="{Binding RefrigeratorId}">
+
+                                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" 
+                                              RowSpacing="8">
+        
+                                            <!-- Название холодильника -->
+                                            <TextBlock Grid.Row="0" 
+                                                       Text="{Binding RefrigeratorName}" 
+                                                       FontSize="16" 
+                                                       FontWeight="Bold" 
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       TextWrapping="Wrap"/>
+
+                                            <!-- Локация -->
+                                            <TextBlock Grid.Row="1" 
+                                                       Text="{Binding LocationName}" 
+                                                       FontSize="14" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+
+                                            <!-- Статус и температура -->
+                                            <Border Grid.Row="2" 
+                                                    Background="{Binding StatusColorLight}" 
+                                                    CornerRadius="5" 
+                                                    Padding="8">
+                                                <TextBlock Text="{Binding StatusText}"
+                                                           TextWrapping="Wrap"
+                                                           FontSize="13" 
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{Binding StatusColorDark}"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+
+                                            <!-- Информация об измерении -->
+                                            <TextBlock Grid.Row="3" 
+                                                       Text="{Binding MeasurementInfo}" 
+                                                       FontSize="12" 
+                                                       Foreground="{StaticResource TextLightBrush}"/>
+
+                                            <!-- Кнопка подробнее -->
+                                            <Button Grid.Row="4" 
+                                                    Content="Подробнее" 
+                                                    Height="35"
+                                                    Background="{StaticResource PrimaryBrush}"
+                                                    Foreground="White"
+                                                    BorderThickness="0"
+                                                    CornerRadius="4"
+                                                    Padding="15,0"
+                                                    FontSize="13"
+                                                    FontWeight="SemiBold"
+                                                    Cursor="Hand"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalContentAlignment="Center"
+                                                    Command="{Binding $parent[ItemsControl].DataContext.OpenRefrigeratorDetailsCommand}"
+                                                    CommandParameter="{Binding RefrigeratorId}">
+                                                <Button.Styles>
+                                                    <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                                        <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                                                        <Setter Property="Foreground" Value="White"/>
+                                                    </Style>
+                                                </Button.Styles>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
