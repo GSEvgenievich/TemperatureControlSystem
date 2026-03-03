@@ -1,0 +1,511 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             xmlns:dataGrid="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.RefrigeratorDetailView"
+             Background="{StaticResource BackgroundLightBrush}"
+             x:Name="ThisControl">
+    
+    <UserControl.Resources>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+        <converters:ChartHeightConverter x:Key="ChartHeightConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:RefrigeratorDetailViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Верхняя панель -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" Padding="15">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                
+                <!-- Кнопка назад -->
+                <Button Grid.Column="0" 
+                        Command="{Binding GoBackCommand}"
+                        Height="35"
+                        Background="Transparent"
+                        BorderBrush="White"
+                        BorderThickness="1"
+                        Foreground="White"
+                        CornerRadius="4"
+                        Padding="12,0"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        HorizontalAlignment="Left"
+                        VerticalContentAlignment="Center">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                    </Button.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="←" FontSize="16"/>
+                        <TextBlock Text="Назад" FontSize="14" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Кнопка истории -->
+                <Button Grid.Column="1" 
+                        Command="{Binding GoToHistoryCommand}"
+                        Height="35"
+                        Background="#9C27B0"
+                        Foreground="White"
+                        BorderThickness="0"
+                        CornerRadius="4"
+                        Padding="12,0"
+                        FontSize="14"
+                        Cursor="Hand"
+                        Margin="0,0,10,0"
+                        HorizontalAlignment="Center"
+                        VerticalContentAlignment="Center">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="#8E24AA"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Style>
+                    </Button.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="📊" FontSize="14"/>
+                        <TextBlock Text="История" FontSize="14" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Кнопка добавления -->
+                <Button Grid.Column="2" 
+                        Command="{Binding AddMeasurementCommand}"
+                        Height="35"
+                        Background="{StaticResource SuccessBrush}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        CornerRadius="4"
+                        Padding="12,0"
+                        FontSize="14"
+                        Cursor="Hand"
+                        HorizontalAlignment="Center"
+                        VerticalContentAlignment="Center">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="#45A049"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Style>
+                    </Button.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="➕" FontSize="16"/>
+                        <TextBlock Text="Добавить" FontSize="14" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент -->
+        <ScrollViewer Grid.Row="1" 
+                      VerticalScrollBarVisibility="Auto"
+                      Background="{StaticResource BackgroundLightBrush}">
+            
+            <StackPanel Margin="20" Spacing="20">
+
+                <!-- Карточка с информацией о холодильнике -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="Информация о холодильнике" 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryBrush}" 
+                                   Margin="0,0,0,15"/>
+
+                        <!-- ДЕСКТОП ВЕРСИЯ - сетка 2 колонки -->
+                        <Grid IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"
+                              ColumnDefinitions="Auto,*" 
+                              RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                            
+                            <!-- Название -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" 
+                                       Text="Название:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                       Margin="0,0,20,10"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" 
+                                       Text="{Binding PageTitle}" 
+                                       Foreground="{StaticResource TextPrimaryBrush}" 
+                                       Margin="0,0,0,10"/>
+
+                            <!-- Локация -->
+                            <TextBlock Grid.Row="1" Grid.Column="0" 
+                                       Text="Локация:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                       Margin="0,0,20,10"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" 
+                                       Text="{Binding LocationText}" 
+                                       Foreground="{StaticResource TextPrimaryBrush}" 
+                                       Margin="0,0,0,10"/>
+
+                            <!-- Допустимая температура -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" 
+                                       Text="Допустимая температура:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                       Margin="0,0,20,10"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" 
+                                       Text="{Binding TempRangeText}" 
+                                       Foreground="{StaticResource TextPrimaryBrush}" 
+                                       Margin="0,0,0,10"/>
+
+                            <!-- Интервал напоминания -->
+                            <TextBlock Grid.Row="3" Grid.Column="0" 
+                                       Text="Интервал напоминания:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                       Margin="0,0,20,10"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" 
+                                       Text="{Binding ReminderText}" 
+                                       Foreground="{StaticResource TextPrimaryBrush}" 
+                                       Margin="0,0,0,10"/>
+
+                            <!-- Текущий статус -->
+                            <TextBlock Grid.Row="4" Grid.Column="0" 
+                                       Text="Текущий статус:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                       Margin="0,0,20,10"/>
+                            <StackPanel Grid.Row="4" Grid.Column="1" 
+                                        Orientation="Horizontal"
+                                        Spacing="10">
+                                <Border Width="16" 
+                                        Height="16" 
+                                        CornerRadius="8" 
+                                        Background="{Binding StatusColor}"/>
+                                <TextBlock Text="{Binding StatusText}" 
+                                           Foreground="{Binding StatusColor}"
+                                           VerticalAlignment="Center"
+                                           FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- МОБИЛЬНАЯ ВЕРСИЯ - StackPanel -->
+                        <StackPanel IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}"
+                                    Spacing="15">
+                            
+                            <StackPanel>
+                                <TextBlock Text="Название:" 
+                                           FontWeight="SemiBold" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding PageTitle}" 
+                                           Foreground="{StaticResource TextPrimaryBrush}" 
+                                           FontSize="16"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                            
+                            <StackPanel>
+                                <TextBlock Text="Локация:" 
+                                           FontWeight="SemiBold" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding LocationText}" 
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                            
+                            <StackPanel>
+                                <TextBlock Text="Допустимая температура:" 
+                                           FontWeight="SemiBold" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding TempRangeText}" 
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                            
+                            <StackPanel>
+                                <TextBlock Text="Интервал напоминания:" 
+                                           FontWeight="SemiBold" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding ReminderText}" 
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                            
+                            <StackPanel>
+                                <TextBlock Text="Текущий статус:" 
+                                           FontWeight="SemiBold" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <StackPanel Orientation="Horizontal" 
+                                            Spacing="10"
+                                            Margin="0,5,0,0">
+                                    <Border Width="16" 
+                                            Height="16" 
+                                            CornerRadius="8" 
+                                            Background="{Binding StatusColor}"/>
+                                    <TextBlock Text="{Binding StatusText}" 
+                                               Foreground="{Binding StatusColor}"
+                                               FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- График -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="20">
+                    <StackPanel>
+                        <!-- Заголовок с периодом -->
+                        <TextBlock Text="Температура за неделю" 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryBrush}" 
+                                   Margin="0,0,0,15"/>
+
+                        <lvc:CartesianChart Background="{StaticResource BackgroundWhite}"
+                                            Series="{Binding ChartSeries}"
+                                            XAxes="{Binding XAxes}"
+                                            YAxes="{Binding YAxes}"
+                                            AnimationsSpeed="0:0:0"
+                                            Height="{Binding #ThisControl.Bounds.Width, Converter={StaticResource ChartHeightConverter}}"/>
+
+                        <TextBlock Text="Пунктирные линии — границы нормы" 
+                                   Foreground="{StaticResource TextLightBrush}" 
+                                   FontSize="11"
+                                   HorizontalAlignment="Right" 
+                                   Margin="0,5,0,0"/>
+
+                        <TextBlock Text="Нет данных за последнюю неделю"
+                                   Foreground="{StaticResource TextLightBrush}" 
+                                   FontSize="12"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,10,0,0"
+                                   IsVisible="{Binding NoChartData}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- История измерений -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="20">
+                    <StackPanel Spacing="15">
+                        <TextBlock Text="Последние измерений" 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <!-- ДЕСКТОП ВЕРСИЯ -->
+                        <Border IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"
+                                Background="{StaticResource BackgroundWhite}" 
+                                CornerRadius="10" 
+                                Padding="0">
+                            <StackPanel Spacing="10">
+                                <!-- Заголовки таблицы -->
+                                <Border Background="{StaticResource PrimaryBrush}" 
+                                        CornerRadius="5" 
+                                        Padding="10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="115*"/>
+                                            <ColumnDefinition Width="95*"/>
+                                            <ColumnDefinition Width="90*"/>
+                                            <ColumnDefinition Width="150*"/>  
+                                            <ColumnDefinition Width="200*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" 
+                                                   Text="Дата и время" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="White"
+                                                   FontSize="12"/>
+                                        <TextBlock Grid.Column="1" 
+                                                   Text="Температура" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                        <TextBlock Grid.Column="2" 
+                                                   Text="Статус" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                        <TextBlock Grid.Column="3" 
+                                                   Text="Кто измерил" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                        <TextBlock Grid.Column="4" 
+                                                   Text="Примечание" 
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="Bold" 
+                                                   Foreground="White"
+                                                   FontSize="12"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Список измерений -->
+                                <ListBox ItemsSource="{Binding Measurements}"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         MaxHeight="350"
+                                         Padding="0"
+                                         Margin="0"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Margin="0" Spacing="2"/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.Styles>
+                                        <Style Selector="ListBoxItem">
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Margin" Value="0"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="IsHitTestVisible" Value="False"/>
+                                        </Style>
+                                    </ListBox.Styles>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <!-- Строка таблицы -->
+                                            <Border CornerRadius="3" 
+                                                    Background="{Binding StatusBackground}"
+                                                    Padding="10"
+                                                    BorderBrush="{Binding StatusColor}"
+                                                    BorderThickness="1">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="115*"/>
+                                                        <ColumnDefinition Width="95*"/>
+                                                        <ColumnDefinition Width="90*"/>
+                                                        <ColumnDefinition Width="150*"/>
+                                                        <ColumnDefinition Width="200*"/>
+                                                    </Grid.ColumnDefinitions>
+                            
+                                                    <!-- Дата и время -->
+                                                    <TextBlock Grid.Column="0" 
+                                                               Text="{Binding MeasurementDate, StringFormat='dd.MM.yyyy HH:mm'}"
+                                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                                               VerticalAlignment="Center"
+                                                               FontSize="12"/>
+                            
+                                                    <!-- Температура -->
+                                                    <TextBlock Grid.Column="1" 
+                                                               Text="{Binding Temperature, StringFormat='0.0°C'}"
+                                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                                               FontWeight="Bold"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               FontSize="12"/>
+                            
+                                                    <!-- Статус с цветным фоном -->
+                                                    <Border Grid.Column="2" 
+                                                            CornerRadius="3" 
+                                                            Padding="5,2"
+                                                            Background="{Binding StatusColor}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding StatusText}" 
+                                                                   Foreground="White"
+                                                                   FontWeight="SemiBold"
+                                                                   FontSize="11"/>
+                                                    </Border>
+                            
+                                                    <!-- Кто измерил -->
+                                                    <TextBlock Grid.Column="3" 
+                                                               Text="{Binding UserFullName}"
+                                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center"
+                                                               HorizontalAlignment="Center"
+                                                               TextWrapping="NoWrap"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               FontSize="12"/>
+                            
+                                                    <!-- Примечание -->
+                                                    <TextBlock Grid.Column="4" 
+                                                               Text="{Binding Notes}"
+                                                               Foreground="{StaticResource TextLightBrush}"
+                                                               VerticalAlignment="Center"
+                                                               HorizontalAlignment="Center"
+                                                               TextWrapping="NoWrap"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               FontSize="12"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
+                        <ListBox IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}"
+                                 ItemsSource="{Binding Measurements}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 MaxHeight="400"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="4"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.Styles>
+                                <Style Selector="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="IsHitTestVisible" Value="False"/>
+                                </Style>
+                            </ListBox.Styles>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="8" 
+                                            Background="{Binding StatusBackground}"
+                                            BorderBrush="{Binding StatusColor}"
+                                            BorderThickness="2"
+                                            Padding="12">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Grid.Column="0" 
+                                                           Text="{Binding MeasurementDate, StringFormat='dd.MM.yyyy HH:mm'}"
+                                                           FontSize="12" 
+                                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Grid.Column="1" 
+                                                           Text="{Binding Temperature, StringFormat='0.0°C'}"
+                                                           FontSize="16" 
+                                                           FontWeight="Bold"
+                                                           Foreground="{Binding StatusColor}"/>
+                                            </Grid>
+                                            <TextBlock Text="{Binding UserFullName}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource TextLightBrush}"/>
+                                            <TextBlock Text="{Binding Notes}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource TextLightBrush}"
+                                                       TextWrapping="Wrap"
+                                                       IsVisible="{Binding Notes, Converter={StaticResource ObjectNotEmptyConverter}}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Заглушка если нет измерений -->
+                        <Border Background="#F5F5F5" 
+                                CornerRadius="5" 
+                                Padding="20"
+                                IsVisible="{Binding !HasMeasurements}">
+                            <TextBlock Text="Нет измерений" 
+                                       Foreground="{StaticResource TextLightBrush}" 
+                                       FontSize="14"
+                                       HorizontalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
