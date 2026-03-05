@@ -1,0 +1,757 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.ReportsView"
+             Background="{StaticResource BackgroundLightBrush}"
+             x:Name="ThisControl">
+
+    <UserControl.Resources>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+        <converters:ReportTypeBackgroundConverter x:Key="ReportTypeBackgroundConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:ReportsViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Верхняя панель -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" Padding="15">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                
+                <!-- Кнопка назад -->
+                <Button Grid.Column="0" 
+                        Command="{Binding GoBackCommand}"
+                        Height="35"
+                        Background="Transparent"
+                        BorderBrush="White"
+                        BorderThickness="1"
+                        Foreground="White"
+                        CornerRadius="4"
+                        Padding="12,0"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        HorizontalAlignment="Left"
+                        VerticalContentAlignment="Center">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                    </Button.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="←" FontSize="16"/>
+                        <TextBlock Text="Назад" FontSize="14" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Заголовок -->
+                <TextBlock Grid.Column="1" Text="Отчеты" 
+                           FontSize="20" 
+                           FontWeight="Bold" 
+                           Foreground="White" 
+                           HorizontalAlignment="Center" 
+                           VerticalAlignment="Center"/>
+
+                <!-- ДЕСКТОП ВЕРСИЯ -->
+                <StackPanel Grid.Column="2" 
+                            Orientation="Horizontal" 
+                            Spacing="10"
+                            IsVisible="{Binding HasData}">
+                    
+                    <StackPanel Orientation="Horizontal" 
+                                Spacing="10"
+                                IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}">
+                        
+                        <!-- Кнопка экспорта в PDF -->
+                        <Button Command="{Binding ExportToPdfCommand}"
+                                Height="35"
+                                Background="{StaticResource SuccessBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                CornerRadius="4"
+                                Padding="12,0"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                HorizontalAlignment="Center"
+                                VerticalContentAlignment="Center">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="#45A049"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Style>
+                            </Button.Styles>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <TextBlock Text="📄" FontSize="14"/>
+                                <TextBlock Text="Экспорт в PDF" FontSize="14" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
+                        
+                        <!-- Кнопка экспорта в Excel -->
+                        <Button Command="{Binding ExportToCsvCommand}"
+                                Height="35"
+                                Background="{StaticResource WarningBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                CornerRadius="4"
+                                Padding="12,0"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                HorizontalAlignment="Center"
+                                VerticalContentAlignment="Center">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="#F57C00"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Style>
+                            </Button.Styles>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <TextBlock Text="📊" FontSize="14"/>
+                                <TextBlock Text="Экспорт в Excel" FontSize="14" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- МОБИЛЬНАЯ ВЕРСИЯ - кнопка меню -->
+                    <Button Grid.Column="1" 
+                            x:Name="MenuButton"
+                            Command="{Binding ToggleMenuCommand}"
+                            Height="35"
+                            Background="Transparent"
+                            BorderBrush="White"
+                            BorderThickness="1"
+                            Foreground="White"
+                            CornerRadius="4"
+                            Padding="12,0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            HorizontalAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                            </Style>
+                        </Button.Styles>
+                        <TextBlock Text="Экспорт" FontSize="14" FontWeight="SemiBold"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Мобильное меню экспорта -->
+        <Popup x:Name="MenuPopup" 
+               Placement="BottomEdgeAlignedRight" 
+               IsOpen="{Binding IsMenuOpen, Mode=TwoWay}"
+               PlacementTarget="{Binding ElementName=MenuButton}"
+               IsLightDismissEnabled="True">
+            <Border Background="{StaticResource BackgroundWhite}" 
+                    CornerRadius="5" 
+                    Padding="10" 
+                    BorderBrush="{StaticResource PrimaryBrush}" 
+                    BorderThickness="1"
+                    BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                <StackPanel MinWidth="200" Spacing="2">
+                    
+                    <!-- Кнопка PDF -->
+                    <Button Command="{Binding ExportToPdfCommand}"
+                            Background="Transparent"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            BorderThickness="0"
+                            Padding="12,10"
+                            HorizontalContentAlignment="Left"
+                            Cursor="Hand">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#F5F5F5"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="📄" FontSize="14"/>
+                            <TextBlock Text="Экспорт в PDF" FontSize="14"/>
+                        </StackPanel>
+                    </Button>
+                    
+                    <!-- Разделитель -->
+                    <Border Height="1" 
+                            Background="{StaticResource BorderLightBrush}" 
+                            Margin="0,2"/>
+                    
+                    <!-- Кнопка Excel -->
+                    <Button Command="{Binding ExportToCsvCommand}"
+                            Background="Transparent"
+                            Foreground="{StaticResource TextPrimaryBrush}"
+                            BorderThickness="0"
+                            Padding="12,10"
+                            HorizontalContentAlignment="Left"
+                            Cursor="Hand">
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="#F5F5F5"/>
+                            </Style>
+                        </Button.Styles>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="📊" FontSize="14"/>
+                            <TextBlock Text="Экспорт в Excel" FontSize="14"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- ДЕСКТОП ВЕРСИЯ -->
+        <ScrollViewer Grid.Row="1" 
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"
+                      Background="{StaticResource BackgroundLightBrush}">
+            <StackPanel Margin="20" Spacing="20">
+
+                <!-- Карточка выбора типа отчета -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="20"
+                        BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                    <StackPanel Spacing="15">
+                        <TextBlock Text="Тип отчета" 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <!-- ItemsControl для типов отчетов -->
+                        <ItemsControl ItemsSource="{Binding ReportTypes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="5"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                    
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="5" 
+                                            Padding="10"
+                                            BorderBrush="{StaticResource PrimaryBrush}"
+                                            Background="{Binding Id, Converter={StaticResource ReportTypeBackgroundConverter}}"
+                                            PointerEntered="OnReportTypePointerEntered"
+                                            PointerExited="OnReportTypePointerExited"
+                                            PointerPressed="OnReportTypePointerPressed"
+                                            Tag="{Binding}"
+                                            Cursor="Hand">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" 
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding Description}" 
+                                                       FontSize="12" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Панель параметров -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="20"
+                        BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                    <StackPanel Spacing="15">
+                        <TextBlock Text="Параметры отчета" 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <!-- Выбор холодильника -->
+                        <StackPanel IsVisible="{Binding IsRefrigeratorSelectorVisible}">
+                            <TextBlock Text="Выберите холодильник:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,0,0,5"/>
+                            <ComboBox ItemsSource="{Binding Refrigerators}"
+                                      SelectedItem="{Binding SelectedRefrigerator}"
+                                      DisplayMemberBinding="{Binding Name}"
+                                      Height="40"
+                                      Padding="10"
+                                      FontSize="14"
+                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                      Background="{StaticResource BackgroundWhite}"
+                                      BorderBrush="{StaticResource BorderLightBrush}"
+                                      BorderThickness="1"
+                                      CornerRadius="4">
+                                <ComboBox.Styles>
+                                    <Style Selector="ComboBox:pointerover">
+                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                                    </Style>
+                                    <Style Selector="ComboBox:focus">
+                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                                        <Setter Property="BorderThickness" Value="2"/>
+                                    </Style>
+                                </ComboBox.Styles>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- Период -->
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Начальная дата:" 
+                                       FontWeight="SemiBold" 
+                                       VerticalAlignment="Center"
+                                       Width="120"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,0,10,0"/>
+                            <DatePicker SelectedDate="{Binding StartDate}"
+                                        Height="40"
+                                        CornerRadius="4"
+                                        BorderBrush="{StaticResource BorderLightBrush}"
+                                        BorderThickness="1"
+                                        VerticalAlignment="Center"
+                                        Background="{StaticResource BackgroundWhite}"
+                                        Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,10,0,0" Orientation="Horizontal">
+                            <TextBlock Text="Конечная дата:" 
+                                       FontWeight="SemiBold" 
+                                       VerticalAlignment="Center"
+                                       Width="120"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,0,10,0"/>
+                            <DatePicker SelectedDate="{Binding EndDate}"
+                                        Height="40"
+                                        CornerRadius="4"
+                                        BorderBrush="{StaticResource BorderLightBrush}"
+                                        BorderThickness="1"
+                                        VerticalAlignment="Center"
+                                        Background="{StaticResource BackgroundWhite}"
+                                        Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+
+                        <!-- Кнопка формирования -->
+                        <Button Command="{Binding GenerateReportCommand}"
+                                Height="45"
+                                Padding="20 0"
+                                HorizontalAlignment="Left"
+                                Background="{StaticResource PrimaryBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                CornerRadius="4"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                Margin="0,10,0,0"
+                                VerticalContentAlignment="Center">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Style>
+                            </Button.Styles>
+                            <TextBlock Text="Сформировать отчет" FontSize="14" FontWeight="SemiBold"/>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Область предпросмотра -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="20"
+                        BoxShadow="0 4 12 rgba(0,0,0,0.15)"
+                        IsVisible="{Binding IsPreviewVisible}">
+                    <StackPanel Spacing="15">
+                        <!-- Заголовок -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" 
+                                       Text="{Binding ReportTitle}" 
+                                       FontSize="18" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource PrimaryBrush}"/>
+
+                            <TextBlock Grid.Column="1" 
+                                       Text="{Binding PeriodInfo}" 
+                                       FontSize="12" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </Grid>
+                        
+                        <!-- Итоговая информация -->
+                        <Border Background="#F5F5F5" 
+                                CornerRadius="5" 
+                                Padding="15">
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Итоговая информация" 
+                                           FontWeight="Bold" 
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="{Binding SummaryText}" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap"
+                                           FontSize="13"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Данные -->
+                        <ItemsControl ItemsSource="{Binding ReportData}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="5"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                    
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="5" 
+                                            Padding="10"
+                                            Background="{Binding StatusBackground, Mode=OneWay}"
+                                            BorderBrush="{Binding StatusForeground, Mode=OneWay}"
+                                            BorderThickness="1">
+                                        <StackPanel Spacing="5">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <TextBlock Grid.Column="0" 
+                                                           Text="{Binding MeasurementDate, StringFormat='dd.MM.yyyy HH:mm'}"
+                                                           FontSize="12" 
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           IsVisible="{Binding MeasurementDate, Mode=OneWay}"/>
+                                        
+                                                <TextBlock Grid.Column="1" 
+                                                           Text="{Binding RefrigeratorName}"
+                                                           FontWeight="SemiBold" 
+                                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           IsVisible="{Binding RefrigeratorName, Mode=OneWay}"/>
+                                        
+                                                <Border Grid.Column="2" 
+                                                        CornerRadius="3" 
+                                                        Padding="5,2"
+                                                        Background="{Binding StatusBackground, Mode=OneWay}"
+                                                        BorderBrush="{Binding StatusForeground, Mode=OneWay}"
+                                                        BorderThickness="1"
+                                                        IsVisible="{Binding StatusText, Mode=OneWay}">
+                                                    <TextBlock Text="{Binding StatusText}" 
+                                                               Foreground="{Binding StatusForeground, Mode=OneWay}"
+                                                               FontWeight="SemiBold" 
+                                                               FontSize="11"/>
+                                                </Border>
+                                            </Grid>
+                                    
+                                            <WrapPanel>
+                                                <TextBlock Text="Температура: " 
+                                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="{Binding Temperature, StringFormat='0.0°C'}" 
+                                                           FontWeight="Bold" 
+                                                           Foreground="{Binding StatusForeground, Mode=OneWay}"/>
+                                            </WrapPanel>
+                                    
+                                            <TextBlock Text="{Binding LocationName}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource TextLightBrush}"
+                                                       IsVisible="{Binding LocationName, Mode=OneWay}"/>
+                                    
+                                            <TextBlock Text="{Binding Deviation}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource DangerBrush}"
+                                                       IsVisible="{Binding Deviation, Mode=OneWay}"/>
+                                    
+                                            <TextBlock Text="{Binding UserFullName}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource TextLightBrush}"
+                                                       IsVisible="{Binding UserFullName, Mode=OneWay}"/>
+                                    
+                                            <TextBlock Text="{Binding Notes}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource TextLightBrush}"
+                                                       TextWrapping="Wrap"
+                                                       IsVisible="{Binding Notes, Mode=OneWay}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
+        <ScrollViewer Grid.Row="1" 
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}"
+                      Background="{StaticResource BackgroundLightBrush}"
+                      Margin="15">
+            <StackPanel Spacing="15">
+
+                <!-- Тип отчета -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="15"
+                        BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Тип отчета" 
+                                   FontSize="16" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <ComboBox ItemsSource="{Binding ReportTypes}"
+                                  SelectedItem="{Binding SelectedReportType}"
+                                  DisplayMemberBinding="{Binding Name}"
+                                  Height="45"
+                                  Padding="10"
+                                  FontSize="14"
+                                  Foreground="{StaticResource TextPrimaryBrush}"
+                                  Background="{StaticResource BackgroundWhite}"
+                                  BorderBrush="{StaticResource BorderLightBrush}"
+                                  BorderThickness="1"
+                                  CornerRadius="4">
+                            <ComboBox.Styles>
+                                <Style Selector="ComboBox:pointerover">
+                                    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                                </Style>
+                                <Style Selector="ComboBox:focus">
+                                    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                                    <Setter Property="BorderThickness" Value="2"/>
+                                </Style>
+                            </ComboBox.Styles>
+                        </ComboBox>
+                        
+                        <TextBlock Text="{Binding SelectedReportType.Description}" 
+                                   FontSize="12" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Параметры -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="15"
+                        BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Параметры отчета" 
+                                   FontSize="16" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <!-- Выбор холодильника -->
+                        <StackPanel IsVisible="{Binding IsRefrigeratorSelectorVisible}" Spacing="3">
+                            <TextBlock Text="Холодильник:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <ComboBox ItemsSource="{Binding Refrigerators}"
+                                      SelectedItem="{Binding SelectedRefrigerator}"
+                                      DisplayMemberBinding="{Binding Name}"
+                                      Height="45"
+                                      Padding="10"
+                                      FontSize="14"
+                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                      Background="{StaticResource BackgroundWhite}"
+                                      BorderBrush="{StaticResource BorderLightBrush}"
+                                      BorderThickness="1"
+                                      CornerRadius="4">
+                                <ComboBox.Styles>
+                                    <Style Selector="ComboBox:pointerover">
+                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                                    </Style>
+                                    <Style Selector="ComboBox:focus">
+                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                                        <Setter Property="BorderThickness" Value="2"/>
+                                    </Style>
+                                </ComboBox.Styles>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- Даты -->
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Начальная дата:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <DatePicker SelectedDate="{Binding StartDate}"
+                                        BorderBrush="{StaticResource BorderLightBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Background="{StaticResource BackgroundWhite}"
+                                        Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Конечная дата:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <DatePicker SelectedDate="{Binding EndDate}"
+                                        BorderBrush="{StaticResource BorderLightBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Background="{StaticResource BackgroundWhite}"
+                                        Foreground="{StaticResource TextPrimaryBrush}"/>
+                        </StackPanel>
+
+                        <!-- Кнопка формирования (на мобильных на всю ширину) -->
+                        <Button Command="{Binding GenerateReportCommand}"
+                                Height="45"
+                                Background="{StaticResource PrimaryBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                CornerRadius="4"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                HorizontalAlignment="Stretch"
+                                VerticalContentAlignment="Center"
+                                HorizontalContentAlignment="Center"
+                                Margin="0,10,0,0">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Style>
+                            </Button.Styles>
+                            <TextBlock Text="Сформировать отчет" FontSize="14" FontWeight="SemiBold"/>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Результат -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="15"
+                        BoxShadow="0 4 12 rgba(0,0,0,0.15)"
+                        IsVisible="{Binding IsPreviewVisible}">
+                    <StackPanel Spacing="12">
+                        
+                        <StackPanel>
+                            <TextBlock Text="{Binding ReportTitle}" 
+                                       FontSize="14" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource PrimaryBrush}"/>
+                            <TextBlock Text="{Binding PeriodInfo}" 
+                                       FontSize="10" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </StackPanel>
+
+                        <!-- Итоги -->
+                        <Border Background="#F5F5F5" 
+                                CornerRadius="5" 
+                                Padding="12">
+                            <TextBlock Text="{Binding SummaryText}" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+
+                        <!-- Данные карточками -->
+                        <ItemsControl ItemsSource="{Binding ReportData}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="8"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="8" 
+                                            Background="{Binding StatusBackground, Mode=OneWay}"
+                                            BorderBrush="{Binding StatusForeground, Mode=OneWay}"
+                                            BorderThickness="2"
+                                            Padding="12">
+                                        <StackPanel Spacing="6">
+                                            <!-- Верхняя строка с датой и статусом -->
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <TextBlock Grid.Column="0" 
+                                                           Text="{Binding MeasurementDate, StringFormat='dd.MM.yyyy HH:mm'}"
+                                                           FontSize="11" 
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           IsVisible="{Binding MeasurementDate, Mode=OneWay}"/>
+                                                
+                                                <Border Grid.Column="1" 
+                                                        CornerRadius="3" 
+                                                        Padding="5,2"
+                                                        Background="{Binding StatusBackground, Mode=OneWay}"
+                                                        BorderBrush="{Binding StatusForeground, Mode=OneWay}"
+                                                        BorderThickness="1">
+                                                    <TextBlock Text="{Binding StatusText}" 
+                                                               Foreground="{Binding StatusForeground, Mode=OneWay}"
+                                                               FontWeight="SemiBold" 
+                                                               FontSize="10"/>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Название холодильника -->
+                                            <TextBlock Text="{Binding RefrigeratorName}" 
+                                                       FontWeight="Bold" 
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       IsVisible="{Binding RefrigeratorName, Mode=OneWay}"/>
+
+                                            <!-- Локация -->
+                                            <TextBlock Text="{Binding LocationName}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       IsVisible="{Binding LocationName, Mode=OneWay}"/>
+
+                                            <!-- Температура крупно -->
+                                            <Border Background="{Binding StatusBackground, Mode=OneWay}"
+                                                    CornerRadius="5" 
+                                                    Padding="8">
+                                                <TextBlock Text="{Binding Temperature, StringFormat='0.0°C'}" 
+                                                           FontSize="20" 
+                                                           FontWeight="Bold"
+                                                           Foreground="{Binding StatusForeground, Mode=OneWay}"
+                                                           HorizontalAlignment="Center"/>
+                                            </Border>
+
+                                            <!-- Отклонение -->
+                                            <TextBlock Text="{Binding Deviation}" 
+                                                       FontSize="12" 
+                                                       Foreground="{StaticResource DangerBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       IsVisible="{Binding Deviation, Mode=OneWay}"/>
+
+                                            <!-- Кто измерил -->
+                                            <TextBlock Text="{Binding UserFullName}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource TextLightBrush}"
+                                                       IsVisible="{Binding UserFullName, Mode=OneWay}"/>
+
+                                            <!-- Примечание -->
+                                            <TextBlock Text="{Binding Notes}" 
+                                                       FontSize="11" 
+                                                       Foreground="{StaticResource TextLightBrush}"
+                                                       TextWrapping="Wrap"
+                                                       IsVisible="{Binding Notes, Mode=OneWay}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Индикатор загрузки -->
+        <Grid Grid.RowSpan="2" 
+              Background="#80000000" 
+              IsVisible="{Binding IsLoading}"
+              HorizontalAlignment="Stretch" 
+              VerticalAlignment="Stretch">
+            <Border HorizontalAlignment="Center" 
+                    VerticalAlignment="Center"
+                    Background="{StaticResource BackgroundWhite}" 
+                    CornerRadius="10" 
+                    Padding="20">
+                <StackPanel>
+                    <ProgressBar IsIndeterminate="True" 
+                                 Width="200" 
+                                 Height="4"
+                                 Foreground="{StaticResource PrimaryBrush}"/>
+                    <TextBlock Text="Формирование отчета..." 
+                               Foreground="{StaticResource TextPrimaryBrush}" 
+                               Margin="0,10,0,0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
