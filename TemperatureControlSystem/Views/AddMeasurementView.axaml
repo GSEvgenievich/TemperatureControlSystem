@@ -1,0 +1,283 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.AddMeasurementView"
+             Background="{StaticResource BackgroundLightBrush}"
+             x:Name="ThisControl">
+    
+    <UserControl.Resources>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+        <converters:AdaptiveWidthConverter x:Key="AdaptiveWidthConverter"/>
+        <converters:BoolToColorConverter x:Key="BoolToColorConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:AddMeasurementViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Верхняя панель -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Кнопка назад -->
+                <Button Grid.Column="0" 
+                        Command="{Binding GoBackCommand}"
+                        Height="35"
+                        Background="Transparent"
+                        BorderBrush="White"
+                        BorderThickness="1"
+                        Foreground="White"
+                        CornerRadius="4"
+                        Padding="12,0"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        HorizontalAlignment="Left"
+                        VerticalContentAlignment="Center">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                    </Button.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="←" FontSize="16"/>
+                        <TextBlock Text="Назад" FontSize="14" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Заголовок -->
+                <TextBlock Grid.Column="1" Text="Новое измерение" 
+                           FontSize="20" 
+                           FontWeight="Bold" 
+                           Foreground="White" 
+                           HorizontalAlignment="Center" 
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент -->
+        <ScrollViewer Grid.Row="1" 
+                      VerticalScrollBarVisibility="Auto"
+                      Background="{StaticResource BackgroundLightBrush}">
+            
+            <StackPanel Margin="20" 
+                        HorizontalAlignment="Center" 
+                        Width="{Binding #ThisControl.Bounds.Width, Converter={StaticResource AdaptiveWidthConverter}}">
+
+                <!-- Карточка с формой -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="30" 
+                        Margin="0,20,0,0"
+                        BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                    
+                    <StackPanel Spacing="20">
+                        <!-- Информация о выбранном холодильнике -->
+                        <Border Background="#E3F2FD" 
+                                CornerRadius="5" 
+                                Padding="15"
+                                IsVisible="{Binding IsRefrigeratorInfoVisible}"
+                                BorderBrush="{StaticResource PrimaryBrush}" 
+                                BorderThickness="1">
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="{Binding SelectedRefrigeratorFull.RefrigeratorName}" 
+                                           FontWeight="Bold" 
+                                           FontSize="16" 
+                                           TextWrapping="Wrap"
+                                           Foreground="{StaticResource PrimaryBrush}"/>
+                                <TextBlock Text="{Binding SelectedRefrigeratorFull.Location.LocationName}" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock Foreground="{StaticResource PrimaryBrush}" Text="Допустимый диапазон: "/>
+                                <TextBlock Foreground="{StaticResource PrimaryBrush}">
+                                    <Run Text="{Binding SelectedRefrigeratorFull.MinTemp, StringFormat='0.0°C'}"/>
+                                    <Run Text=" — "/>
+                                    <Run Text="{Binding SelectedRefrigeratorFull.MaxTemp, StringFormat='0.0°C'}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Поле ввода температуры -->
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Температура (°C):" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <Border Grid.Column="0"
+                                        BorderBrush="{StaticResource BorderLightBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Background="{StaticResource BackgroundWhite}">
+                                    <TextBox Text="{Binding TemperatureText}"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             Padding="10"
+                                             Height="45"
+                                             FontSize="16"
+                                             Foreground="{StaticResource TextPrimaryBrush}"
+                                             CaretBrush="{StaticResource TextPrimaryBrush}"
+                                             SelectionBrush="{StaticResource PrimaryBrush}">
+                                        <TextBox.Styles>
+                                            <Style Selector="TextBox:focus /template/ Border">
+                                                <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                                            </Style>
+                                            <Style Selector="TextBox:pointerover /template/ Border">
+                                                <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                                            </Style>
+                                        </TextBox.Styles>
+                                    </TextBox>
+                                </Border>
+
+                                <Button Grid.Column="1" 
+                                        Command="{Binding IncreaseTemperatureCommand}"
+                                        Height="45"
+                                        Width="60"
+                                        Margin="5,0,0,0"
+                                        Background="{StaticResource SuccessBrush}"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        CornerRadius="4"
+                                        FontSize="14"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        HorizontalAlignment="Center"
+                                        VerticalContentAlignment="Center">
+                                    <Button.Styles>
+                                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                            <Setter Property="Background" Value="#45A049"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </Style>
+                                    </Button.Styles>
+                                    <TextBlock Text="+0.1" FontSize="14" FontWeight="SemiBold"/>
+                                </Button>
+
+                                <Button Grid.Column="2" 
+                                        Command="{Binding DecreaseTemperatureCommand}"
+                                        Height="45"
+                                        Width="60"
+                                        Margin="5,0,0,0"
+                                        Background="{StaticResource DangerBrush}"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        CornerRadius="4"
+                                        FontSize="14"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        HorizontalAlignment="Center"
+                                        VerticalContentAlignment="Center">
+                                    <Button.Styles>
+                                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                            <Setter Property="Background" Value="#D32F2F"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </Style>
+                                    </Button.Styles>
+                                    <TextBlock Text="-0.1" FontSize="14" FontWeight="SemiBold"/>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Индикатор статуса -->
+                        <Border CornerRadius="5" 
+                                Padding="15"
+                                Background="{Binding StatusPreviewBackground}"
+                                BorderBrush="{Binding StatusPreviewColor}"
+                                BorderThickness="1"
+                                IsVisible="{Binding HasStatusPreview}">
+                            <TextBlock Text="{Binding StatusPreviewText}" 
+                                       Foreground="{Binding StatusPreviewColor}"
+                                       HorizontalAlignment="Center"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+
+                        <!-- Поле для примечания -->
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Примечание (необязательно):" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                            
+                            <Border BorderBrush="{StaticResource BorderLightBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Background="{StaticResource BackgroundWhite}">
+                                <TextBox Text="{Binding Notes}" 
+                                         Height="80" 
+                                         Padding="10"
+                                         FontSize="14"
+                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                         CaretBrush="{StaticResource TextPrimaryBrush}"
+                                         SelectionBrush="{StaticResource PrimaryBrush}"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         TextWrapping="Wrap" 
+                                         AcceptsReturn="True"
+                                         Watermark="Введите примечание...">
+                                    <TextBox.Styles>
+                                        <Style Selector="TextBox:focus /template/ Border">
+                                            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                                        </Style>
+                                        <Style Selector="TextBox:pointerover /template/ Border">
+                                            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                                        </Style>
+                                    </TextBox.Styles>
+                                </TextBox>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Кнопка сохранения -->
+                        <Button Command="{Binding SaveCommand}"
+                                IsEnabled="{Binding CanSave}"
+                                Height="45"
+                                Background="{StaticResource PrimaryBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                CornerRadius="4"
+                                Padding="0"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover:enabled /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Style>
+                                <Style Selector="Button:disabled /template/ ContentPresenter">
+                                    <Setter Property="Opacity" Value="0.5"/>
+                                </Style>
+                            </Button.Styles>
+                            <TextBlock Text="Сохранить измерение" FontSize="14" FontWeight="SemiBold"/>
+                        </Button>
+
+                        <!-- Индикатор загрузки -->
+                        <ProgressBar IsVisible="{Binding IsLoading}" 
+                                     IsIndeterminate="True" 
+                                     Height="4"
+                                     Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <!-- Сообщение об ошибке/успехе -->
+                        <Border CornerRadius="5" 
+                                Padding="10"
+                                Background="{Binding IsSuccess, Converter={StaticResource BoolToColorConverter}}"
+                                IsVisible="{Binding HasMessage}">
+                            <TextBlock Text="{Binding MessageText}" 
+                                       Foreground="White"
+                                       TextWrapping="Wrap"
+                                       HorizontalAlignment="Center"
+                                       FontSize="13"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
