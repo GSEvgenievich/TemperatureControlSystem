@@ -1,0 +1,218 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels.Admin"
+             xmlns:views="using:TemperatureControlSystem.Views.Admin"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.Admin.AdminView"
+             x:Name="ThisControl"
+             Background="{StaticResource BackgroundLightBrush}">
+
+    <UserControl.Resources>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:AdminViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Верхняя панель -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" Padding="15">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                
+                <!-- Кнопка назад -->
+                <Button Grid.Column="0" 
+                        Command="{Binding GoBackCommand}"
+                        Height="35"
+                        Background="Transparent"
+                        BorderBrush="White"
+                        BorderThickness="1"
+                        Foreground="White"
+                        CornerRadius="4"
+                        Padding="12,0"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        HorizontalAlignment="Left"
+                        VerticalContentAlignment="Center">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                    </Button.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="←" FontSize="16"/>
+                        <TextBlock Text="Назад" FontSize="14" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Заголовок -->
+                <TextBlock Grid.Column="1" Text="Администрирование" 
+                           FontSize="20" 
+                           FontWeight="Bold" 
+                           Foreground="White" 
+                           HorizontalAlignment="Center" 
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент -->
+        <Grid Grid.Row="1" Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Вкладки -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                
+                <!-- Десктоп версия - табы -->
+                <TabControl IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"
+                            Background="{StaticResource BackgroundWhite}" 
+                            BorderThickness="1"
+                            BorderBrush="{StaticResource BorderLightBrush}"
+                            CornerRadius="5"
+                            SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+                    
+                    <TabControl.Styles>
+                        <Style Selector="TabControl">
+                            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                        </Style>
+                        <Style Selector="TabItem">
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter Property="FontSize" Value="14"/>
+                            <Setter Property="Padding" Value="15,8"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                        </Style>
+                        <Style Selector="TabItem:selected">
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Style>
+                        <Style Selector="TabItem:pointerover">
+                            <Setter Property="Background" Value="#F5F5F5"/>
+                        </Style>
+                    </TabControl.Styles>
+                    
+                    <TabItem Header="Пользователи"/>
+                    <TabItem Header="Холодильники"/>
+                    <TabItem Header="Локации"/>
+                </TabControl>
+                
+                <!-- Мобильная версия -->
+                <ComboBox IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}"
+                          ItemsSource="{Binding TabItems}"
+                          SelectedIndex="{Binding SelectedTabIndex}"
+                          Height="45"
+                          Padding="10"
+                          FontSize="14"
+                          Foreground="{StaticResource TextPrimaryBrush}"
+                          Background="{StaticResource BackgroundWhite}"
+                          BorderBrush="{StaticResource BorderLightBrush}"
+                          BorderThickness="1"
+                          CornerRadius="4"
+                          PlaceholderForeground="{StaticResource TextLightBrush}"
+                          HorizontalContentAlignment="Left"
+                          VerticalContentAlignment="Center">
+    
+                    <!-- Стили для выпадающего списка -->
+                    <ComboBox.Styles>
+                        <Style Selector="ComboBox /template/ ToggleButton">
+                            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Width" Value="30"/>
+                            <Setter Property="CornerRadius" Value="0,4,4,0"/>
+                        </Style>
+                        <Style Selector="ComboBox /template/ ToggleButton:pointerover">
+                            <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                        </Style>
+                        <Style Selector="ComboBox /template/ ToggleButton:pressed">
+                            <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                            <Setter Property="Opacity" Value="0.8"/>
+                        </Style>
+                        <Style Selector="ComboBox:pointerover">
+                            <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                        <Style Selector="ComboBox:focus">
+                            <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                            <Setter Property="BorderThickness" Value="2"/>
+                        </Style>
+                        <Style Selector="ComboBox /template/ Popup">
+                            <Setter Property="Placement" Value="Bottom"/>
+                            <Setter Property="PlacementAnchor" Value="Top"/>
+                            <Setter Property="PlacementGravity" Value="Bottom"/>
+                            <Setter Property="HorizontalOffset" Value="0"/>
+                            <Setter Property="VerticalOffset" Value="5"/>
+                        </Style>
+                        <Style Selector="ComboBox /template/ ListBox">
+                            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource BorderLightBrush}"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Setter Property="CornerRadius" Value="4"/>
+                            <Setter Property="MaxHeight" Value="200"/>
+                        </Style>
+                        <Style Selector="ComboBox /template/ ListBox /template/ ScrollViewer">
+                            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                        </Style>
+                        <Style Selector="ComboBoxItem">
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                            <Setter Property="Padding" Value="10,8"/>
+                            <Setter Property="FontSize" Value="14"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                        </Style>
+                        <Style Selector="ComboBoxItem:selected">
+                            <Setter Property="Background" Value="#E3F2FD"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                        <Style Selector="ComboBoxItem:focus">
+                            <Setter Property="Background" Value="#E3F2FD"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                        <Style Selector="ComboBoxItem:pointerover">
+                            <Setter Property="Background" Value="#F5F5F5"/>
+                        </Style>
+                        <Style Selector="ComboBoxItem:selected:pointerover">
+                            <Setter Property="Background" Value="#BBDEFB"/>
+                        </Style>
+                    </ComboBox.Styles>
+    
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Foreground="{StaticResource TextPrimaryBrush}" 
+                                       Text="{Binding}" 
+                                       Padding="10,5"
+                                       FontSize="14"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Контейнер для содержимого вкладок -->
+            <Border Grid.Row="1" 
+                    Background="{StaticResource BackgroundWhite}" 
+                    CornerRadius="0,0,10,10" 
+                    Padding="20" 
+                    BorderThickness="1" 
+                    BorderBrush="{StaticResource BorderLightBrush}"
+                    BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                
+                <ContentControl Content="{Binding CurrentTabContent}">
+                    <ContentControl.DataTemplates>
+                        <DataTemplate DataType="{x:Type vm:UsersViewModel}">
+                            <views:UsersView DataContext="{Binding}"/>
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:LocationsViewModel}">
+                            <views:LocationsView DataContext="{Binding}"/>
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type vm:RefrigeratorsViewModel}">
+                            <views:RefrigeratorsView DataContext="{Binding}"/>
+                        </DataTemplate>
+                    </ContentControl.DataTemplates>
+                </ContentControl>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
