@@ -1,0 +1,471 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels.Admin"
+             xmlns:models="using:TemperatureControlSystem.Models"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.Admin.UsersView"
+             Background="{StaticResource BackgroundLightBrush}"
+             x:Name="ThisControl">
+    
+    <UserControl.Resources>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+        <converters:ObjectNotEmptyConverter x:Key="ObjectNotEmptyConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:UsersViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        
+        <!-- Панель инструментов -->
+        <WrapPanel Grid.Row="0" 
+                   Margin="5,5,5,15" 
+                   ItemSpacing="10" 
+                   LineSpacing="10">
+            <!-- Кнопка Добавить -->
+            <Button Command="{Binding AddUserCommand}"
+                    Background="{StaticResource SuccessBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#45A049"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="➕" FontSize="14"/>
+                    <TextBlock Text="Добавить" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+            
+            <!-- Кнопка Редактировать -->
+            <Button Command="{Binding EditUserCommand}"
+                    IsEnabled="{Binding SelectedUser, Converter={StaticResource ObjectNotEmptyConverter}}"
+                    Background="{StaticResource WarningBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover:enabled /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#F57C00"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                    <Style Selector="Button:disabled /template/ ContentPresenter">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="✏️" FontSize="14"/>
+                    <TextBlock Text="Редактировать" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+            
+            <!-- Кнопка Удалить -->
+            <Button Command="{Binding DeleteUserCommand}"
+                    IsEnabled="{Binding SelectedUser, Converter={StaticResource ObjectNotEmptyConverter}}"
+                    Background="{StaticResource DangerBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover:enabled /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#D32F2F"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                    <Style Selector="Button:disabled /template/ ContentPresenter">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="🗑️" FontSize="14"/>
+                    <TextBlock Text="Удалить" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+        </WrapPanel>
+
+        <!-- ДЕСКТОП ВЕРСИЯ - таблица -->
+        <Border Grid.Row="1" 
+                Background="{StaticResource BackgroundWhite}" 
+                CornerRadius="5" 
+                Padding="0"
+                IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"
+                BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+    
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Шапка таблицы -->
+                <Border Grid.Row="0" 
+                        Background="{StaticResource PrimaryBrush}" 
+                        Padding="10" 
+                        CornerRadius="5,5,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="2.5*"/>
+                            <ColumnDefinition Width="1.5*"/>
+                            <ColumnDefinition Width="80"/>
+                        </Grid.ColumnDefinitions>
+                
+                        <TextBlock Grid.Column="0" 
+                                   Text="ID" 
+                                   FontWeight="Bold" 
+                                   Foreground="White" 
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="1" 
+                                   Text="Логин" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Left"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="2" 
+                                   Text="ФИО" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Left"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="3" 
+                                   Text="Должность" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Left"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="4" 
+                                   Text="Роль" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Left"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="5" 
+                                   Text="Статус" 
+                                   FontWeight="Bold" 
+                                   Foreground="White" 
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                    </Grid>
+                </Border>
+
+                <!-- Данные с прокруткой -->
+                <ScrollViewer Grid.Row="1" 
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Background="{StaticResource BackgroundWhite}">
+            
+                    <ItemsControl ItemsSource="{Binding Users}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:UserDisplayModel}">
+                                <!-- Строка с данными -->
+                                <Border Padding="10" 
+                                        BorderBrush="{StaticResource BorderLightBrush}" 
+                                        BorderThickness="1"
+                                        PointerEntered="OnUserRowPointerEntered"
+                                        PointerExited="OnUserRowPointerExited"
+                                        PointerPressed="OnUserRowPointerPressed"
+                                        Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="50"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="3*"/>
+                                            <ColumnDefinition Width="2.5*"/>
+                                            <ColumnDefinition Width="1.5*"/>
+                                            <ColumnDefinition Width="80"/>
+                                        </Grid.ColumnDefinitions>
+                                
+                                        <!-- ID -->
+                                        <TextBlock Grid.Column="0" 
+                                                   Text="{Binding UserId}" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="{StaticResource PrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="12"/>
+                                
+                                        <!-- Логин -->
+                                        <TextBlock Grid.Column="1" 
+                                                   Text="{Binding UserLogin}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Left"
+                                                   FontSize="12"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <ToolTip.Tip>
+                                                <ToolTip Content="{Binding UserLogin}" />
+                                            </ToolTip.Tip>
+                                        </TextBlock>
+                                
+                                        <!-- ФИО -->
+                                        <TextBlock Grid.Column="2" 
+                                                   Text="{Binding UserFullName}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Left"
+                                                   FontSize="12"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <ToolTip.Tip>
+                                                <ToolTip Content="{Binding UserFullName}" />
+                                            </ToolTip.Tip>
+                                        </TextBlock>
+                                
+                                        <!-- Должность -->
+                                        <TextBlock Grid.Column="3" 
+                                                   Text="{Binding UserPosition}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Left"
+                                                   FontSize="12"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <ToolTip.Tip>
+                                                <ToolTip Content="{Binding UserPosition}" />
+                                            </ToolTip.Tip>
+                                        </TextBlock>
+                                
+                                        <!-- Роль -->
+                                        <TextBlock Grid.Column="4" 
+                                                   Text="{Binding RoleName}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Left"
+                                                   FontSize="12"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <ToolTip.Tip>
+                                                <ToolTip Content="{Binding RoleName}" />
+                                            </ToolTip.Tip>
+                                        </TextBlock>
+                                
+                                        <!-- Статус -->
+                                        <Border Grid.Column="5" 
+                                                Background="{Binding IsActiveColor}"
+                                                CornerRadius="3" 
+                                                Padding="4,2"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding IsActiveText}" 
+                                                       Foreground="White"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="11"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- МОБИЛЬНАЯ ВЕРСИЯ - карточки -->
+        <ScrollViewer Grid.Row="1" 
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}"
+                      Margin="0,0,0,15">
+            
+            <ItemsControl ItemsSource="{Binding Users}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+        
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:UserDisplayModel}">
+                        <!-- Карточка с обработчиками -->
+                        <Border Padding="12"
+                                BorderBrush="{StaticResource BorderLightBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Background="{StaticResource BackgroundWhite}"
+                                BoxShadow="0 2 5 rgba(0,0,0,0.05)"
+                                PointerEntered="OnUserRowPointerEntered"
+                                PointerExited="OnUserRowPointerExited"
+                                PointerPressed="OnUserRowPointerPressed">
+                    
+                            <StackPanel Spacing="8">
+                                <!-- Верхняя строка: ID и статус -->
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <!-- ID блок -->
+                                    <Border Grid.Column="0" 
+                                            Background="#F0F0F0" 
+                                            CornerRadius="3" 
+                                            Padding="4,2"
+                                            HorizontalAlignment="Left">
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <TextBlock Grid.Column="0" Text="ID:" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                                       Margin="0,0,10,0"
+                                                       FontSize="12"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding UserId}" 
+                                                       Foreground="{StaticResource TextPrimaryBrush}" 
+                                                       FontWeight="SemiBold"
+                                                       FontSize="12"/>
+                                        </Grid>
+                                    </Border>
+                            
+                                    <!-- Статус блок -->
+                                    <Border Grid.Column="1" 
+                                            Background="{Binding IsActiveColor}"
+                                            CornerRadius="3" 
+                                            Padding="6,3">
+                                        <TextBlock Text="{Binding IsActiveText}" 
+                                                   Foreground="White"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="11"/>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Логин -->
+                                <Grid ColumnDefinitions="Auto,*" Margin="0,2,0,0">
+                                    <TextBlock Grid.Column="0" Text="Логин:" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               Width="75"
+                                               FontSize="12"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding UserLogin}" 
+                                               Foreground="{StaticResource TextPrimaryBrush}" 
+                                               FontWeight="SemiBold"
+                                               FontSize="12"/>
+                                </Grid>
+
+                                <!-- ФИО -->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Grid.Column="0" Text="ФИО:" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               Width="75"
+                                               FontSize="12"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding UserFullName}" 
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"/>
+                                </Grid>
+
+                                <!-- Должность -->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Grid.Column="0" Text="Должность:" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               Width="75"
+                                               FontSize="12"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding UserPosition}" 
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"/>
+                                </Grid>
+
+                                <!-- Роль -->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Grid.Column="0" Text="Роль:" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               Width="75"
+                                               FontSize="12"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding RoleName}" 
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               FontSize="12"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Панель поиска -->
+        <Border Grid.Row="2" 
+                Background="#F0F0F0" 
+                CornerRadius="5" 
+                Padding="10" 
+                Margin="0,15,0,0">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" 
+                           Text="🔍" 
+                           Foreground="{StaticResource PrimaryBrush}" 
+                           FontSize="18" 
+                           VerticalAlignment="Center" 
+                           Margin="0,0,10,0"/>
+        
+                <Border Grid.Column="1"
+                        BorderBrush="{StaticResource BorderLightBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Background="{StaticResource BackgroundWhite}"
+                        HorizontalAlignment="Stretch">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Height="30"
+                             Padding="5"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="{StaticResource TextPrimaryBrush}"
+                             Watermark="Поиск..."
+                             SelectionBrush="{StaticResource PrimaryBrush}"
+                             CaretBrush="{StaticResource TextPrimaryBrush}"
+                             HorizontalAlignment="Stretch"
+                             HorizontalContentAlignment="Left">
+                        <TextBox.Styles>
+                            <Style Selector="TextBox:focus /template/ Border">
+                                <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                            </Style>
+                            <Style Selector="TextBox:pointerover /template/ Border">
+                                <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                            </Style>
+                        </TextBox.Styles>
+                    </TextBox>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Индикатор загрузки -->
+        <Grid Grid.RowSpan="3" 
+              Background="#80000000" 
+              IsVisible="{Binding IsLoading}"
+              HorizontalAlignment="Stretch" 
+              VerticalAlignment="Stretch">
+            <Border HorizontalAlignment="Center" 
+                    VerticalAlignment="Center"
+                    Background="{StaticResource BackgroundWhite}" 
+                    CornerRadius="10" 
+                    Padding="20">
+                <StackPanel>
+                    <ProgressBar IsIndeterminate="True" 
+                                 Width="200" 
+                                 Height="4"
+                                 Foreground="{StaticResource PrimaryBrush}"/>
+                    <TextBlock Text="Загрузка..." 
+                               Foreground="{StaticResource TextPrimaryBrush}" 
+                               Margin="0,10,0,0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
