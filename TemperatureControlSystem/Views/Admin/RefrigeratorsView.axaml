@@ -1,0 +1,514 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels.Admin"
+             xmlns:models="using:TemperatureControlSystem.Models"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.Admin.RefrigeratorsView"
+             Background="{StaticResource BackgroundLightBrush}"
+             x:Name="ThisControl">
+    
+    <UserControl.Resources>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+        <converters:ObjectNotEmptyConverter x:Key="ObjectNotEmptyConverter"/>
+        <converters:ActiveColorConverter x:Key="ActiveColorConverter"/>
+        <converters:ActiveTextConverter x:Key="ActiveTextConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:RefrigeratorsViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        
+        <!-- Панель инструментов -->
+        <WrapPanel Grid.Row="0" 
+                   Margin="5,5,5,15" 
+                   ItemSpacing="10" 
+                   LineSpacing="10">
+            
+            <!-- Кнопка Добавить -->
+            <Button Command="{Binding AddRefrigeratorCommand}"
+                    Background="{StaticResource SuccessBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#45A049"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="➕" FontSize="14"/>
+                    <TextBlock Text="Добавить" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+            
+            <!-- Кнопка Редактировать -->
+            <Button Command="{Binding EditRefrigeratorCommand}"
+                    IsEnabled="{Binding SelectedRefrigerator, Converter={StaticResource ObjectNotEmptyConverter}}"
+                    Background="{StaticResource WarningBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover:enabled /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#F57C00"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                    <Style Selector="Button:disabled /template/ ContentPresenter">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="✏️" FontSize="14"/>
+                    <TextBlock Text="Редактировать" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+            
+            <!-- Кнопка Удалить -->
+            <Button Command="{Binding DeleteRefrigeratorCommand}"
+                    IsEnabled="{Binding SelectedRefrigerator, Converter={StaticResource ObjectNotEmptyConverter}}"
+                    Background="{StaticResource DangerBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover:enabled /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#D32F2F"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                    <Style Selector="Button:disabled /template/ ContentPresenter">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="🗑️" FontSize="14"/>
+                    <TextBlock Text="Удалить" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+        </WrapPanel>
+        
+        <!-- Чекбокс "Показывать неактивные" -->
+        <CheckBox Grid.Row="1"
+                  Content="Показывать неактивные"
+                  IsChecked="{Binding ShowInactive}"
+                  Margin="5,0,5,5"
+                  Foreground="{StaticResource TextPrimaryBrush}"
+                  FontSize="14"/>
+
+        <!-- ДЕСКТОП ВЕРСИЯ - таблица -->
+        <Border Grid.Row="2" 
+                Background="{StaticResource BackgroundWhite}" 
+                CornerRadius="5" 
+                Padding="0"
+                IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"
+                BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+    
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Шапка таблицы -->
+                <Border Grid.Row="0" 
+                        Background="{StaticResource PrimaryBrush}" 
+                        Padding="10" 
+                        CornerRadius="5,5,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="2.5*"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="0.8*"/>
+                            <ColumnDefinition Width="0.8*"/>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="0.8*"/>
+                            <ColumnDefinition Width="80"/>
+                        </Grid.ColumnDefinitions>
+                
+                        <TextBlock Grid.Column="0" 
+                                   Text="ID" 
+                                   FontWeight="Bold" 
+                                   Foreground="White" 
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="1" 
+                                   Text="Название" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Left"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="2" 
+                                   Text="Локация" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Left"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="3" 
+                                   Text="Мин. t°" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="4" 
+                                   Text="Макс. t°" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="5" 
+                                   Text="Напоминание" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="6" 
+                                   Text="Измерений" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="7" 
+                                   Text="Статус" 
+                                   FontWeight="Bold" 
+                                   Foreground="White" 
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                    </Grid>
+                </Border>
+
+                <!-- Данные с прокруткой -->
+                <ScrollViewer Grid.Row="1" 
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Background="{StaticResource BackgroundWhite}">
+            
+                    <ItemsControl ItemsSource="{Binding Refrigerators}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="0"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:RefrigeratorFullDisplayModel}">
+                                <!-- Строка с данными -->
+                                <Border Padding="10" 
+                                        BorderBrush="{StaticResource BorderLightBrush}" 
+                                        BorderThickness="1"
+                                        PointerEntered="OnRefrigeratorRowPointerEntered"
+                                        PointerExited="OnRefrigeratorRowPointerExited"
+                                        PointerPressed="OnRefrigeratorRowPointerPressed"
+                                        Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="50"/>
+                                            <ColumnDefinition Width="2.5*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="0.8*"/>
+                                            <ColumnDefinition Width="0.8*"/>
+                                            <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="0.8*"/>
+                                            <ColumnDefinition Width="80"/>
+                                        </Grid.ColumnDefinitions>
+                                
+                                        <!-- ID -->
+                                        <TextBlock Grid.Column="0" 
+                                                   Text="{Binding RefrigeratorId}" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="{StaticResource PrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="12"/>
+                                
+                                        <!-- Название -->
+                                        <TextBlock Grid.Column="1" 
+                                                   Text="{Binding RefrigeratorName}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Left"
+                                                   FontSize="12"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <ToolTip.Tip>
+                                                <ToolTip Content="{Binding RefrigeratorName}" />
+                                            </ToolTip.Tip>
+                                        </TextBlock>
+                                
+                                        <!-- Локация -->
+                                        <TextBlock Grid.Column="2" 
+                                                   Text="{Binding LocationName}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Left"
+                                                   FontSize="12"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <ToolTip.Tip>
+                                                <ToolTip Content="{Binding LocationName}" />
+                                            </ToolTip.Tip>
+                                        </TextBlock>
+                                
+                                        <!-- Мин. температура -->
+                                        <TextBlock Grid.Column="3" 
+                                                   Text="{Binding MinTemp, StringFormat='0.0°C'}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                
+                                        <!-- Макс. температура -->
+                                        <TextBlock Grid.Column="4" 
+                                                   Text="{Binding MaxTemp, StringFormat='0.0°C'}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                
+                                        <!-- Напоминание -->
+                                        <TextBlock Grid.Column="5" 
+                                                   Text="{Binding ReminderText}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                
+                                        <!-- Измерения -->
+                                        <TextBlock Grid.Column="6" 
+                                                   Text="{Binding TotalMeasurements}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                
+                                        <!-- Статус -->
+                                        <Border Grid.Column="7" 
+                                                Background="{Binding IsActive, Converter={StaticResource ActiveColorConverter}}"
+                                                CornerRadius="3" 
+                                                Padding="4,2"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding IsActive, Converter={StaticResource ActiveTextConverter}}" 
+                                                       Foreground="White"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="11"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- МОБИЛЬНАЯ ВЕРСИЯ - карточки -->
+        <ScrollViewer Grid.Row="2" 
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}"
+                      Margin="0,0,0,15">
+            
+            <StackPanel Spacing="10">
+                               
+                <ItemsControl ItemsSource="{Binding Refrigerators}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="8"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:RefrigeratorFullDisplayModel}">
+                            <!-- Карточка холодильника -->
+                            <Border Padding="12"
+                                    BorderBrush="{StaticResource BorderLightBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Background="{StaticResource BackgroundWhite}"
+                                    BoxShadow="0 2 5 rgba(0,0,0,0.05)"
+                                    PointerEntered="OnRefrigeratorRowPointerEntered"
+                                    PointerExited="OnRefrigeratorRowPointerExited"
+                                    PointerPressed="OnRefrigeratorRowPointerPressed">
+                                
+                                <StackPanel Spacing="8">
+                                    <!-- Верхняя строка: ID и статус -->
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Border Grid.Column="0" 
+                                                Background="#F0F0F0" 
+                                                CornerRadius="3" 
+                                                Padding="4,2"
+                                                HorizontalAlignment="Left">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <TextBlock Grid.Column="0" Text="ID:" 
+                                                           Foreground="{StaticResource TextSecondaryBrush}" 
+                                                           Margin="0,0,10,0"
+                                                           FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding RefrigeratorId}" 
+                                                           Foreground="{StaticResource TextPrimaryBrush}" 
+                                                           FontWeight="SemiBold"
+                                                           FontSize="12"/>
+                                            </Grid>
+                                        </Border>
+                                        
+                                        <!-- Статус -->
+                                        <Border Grid.Column="1" 
+                                                Background="{Binding IsActive, Converter={StaticResource ActiveColorConverter}}"
+                                                CornerRadius="3" 
+                                                Padding="6,3">
+                                            <TextBlock Text="{Binding IsActive, Converter={StaticResource ActiveTextConverter}}" 
+                                                       Foreground="White"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="11"/>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Название -->
+                                    <TextBlock Text="{Binding RefrigeratorName}"
+                                               TextWrapping="Wrap"
+                                               Foreground="{StaticResource TextPrimaryBrush}" 
+                                               FontSize="16" 
+                                               FontWeight="SemiBold"/>
+
+                                    <!-- Локация -->
+                                    <TextBlock Text="{Binding LocationName}" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               FontSize="14"/>
+
+                                    <!-- Температурный диапазон -->
+                                    <Grid ColumnDefinitions="*,*">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="Мин." 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                                       FontSize="11"/>
+                                            <TextBlock Text="{Binding MinTemp, StringFormat='0.0°C'}" 
+                                                       Foreground="{StaticResource PrimaryBrush}" 
+                                                       FontSize="16" 
+                                                       FontWeight="Bold"/>
+                                        </StackPanel>
+                                        
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="Макс." 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                                       FontSize="11"/>
+                                            <TextBlock Text="{Binding MaxTemp, StringFormat='0.0°C'}" 
+                                                       Foreground="{StaticResource PrimaryBrush}" 
+                                                       FontSize="16" 
+                                                       FontWeight="Bold"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Дополнительная информация -->
+                                    <Grid ColumnDefinitions="*,*">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="Напоминание" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                                       FontSize="11"/>
+                                            <TextBlock Text="{Binding ReminderText}" 
+                                                       Foreground="{StaticResource TextPrimaryBrush}" 
+                                                       FontSize="13"/>
+                                        </StackPanel>
+                                        
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="Измерений" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                                       FontSize="11"/>
+                                            <TextBlock Text="{Binding TotalMeasurements}" 
+                                                       Foreground="{StaticResource TextPrimaryBrush}" 
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Панель поиска -->
+        <Border Grid.Row="3" 
+                Background="#F0F0F0" 
+                CornerRadius="5" 
+                Padding="10" 
+                Margin="0,15,0,0">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" 
+                           Text="🔍" 
+                           Foreground="{StaticResource PrimaryBrush}" 
+                           FontSize="18" 
+                           VerticalAlignment="Center" 
+                           Margin="0,0,10,0"/>
+        
+                <Border Grid.Column="1"
+                        BorderBrush="{StaticResource BorderLightBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Background="{StaticResource BackgroundWhite}"
+                        HorizontalAlignment="Stretch">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Height="30"
+                             Padding="5"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="{StaticResource TextPrimaryBrush}"
+                             Watermark="Поиск..."
+                             SelectionBrush="{StaticResource PrimaryBrush}"
+                             CaretBrush="{StaticResource TextPrimaryBrush}"
+                             HorizontalAlignment="Stretch"
+                             HorizontalContentAlignment="Left">
+                        <TextBox.Styles>
+                            <Style Selector="TextBox:focus /template/ Border">
+                                <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                            </Style>
+                            <Style Selector="TextBox:pointerover /template/ Border">
+                                <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                            </Style>
+                        </TextBox.Styles>
+                    </TextBox>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Индикатор загрузки -->
+        <Grid Grid.RowSpan="4" 
+              Background="#80000000" 
+              IsVisible="{Binding IsLoading}"
+              HorizontalAlignment="Stretch" 
+              VerticalAlignment="Stretch">
+            <Border HorizontalAlignment="Center" 
+                    VerticalAlignment="Center"
+                    Background="{StaticResource BackgroundWhite}" 
+                    CornerRadius="10" 
+                    Padding="20">
+                <StackPanel>
+                    <ProgressBar IsIndeterminate="True" 
+                                 Width="200" 
+                                 Height="4"
+                                 Foreground="{StaticResource PrimaryBrush}"/>
+                    <TextBlock Text="Загрузка..." 
+                               Foreground="{StaticResource TextPrimaryBrush}" 
+                               Margin="0,10,0,0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
