@@ -1,0 +1,166 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels.Admin"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.Admin.LocationEditView"
+             Background="{StaticResource BackgroundLightBrush}"
+             x:Name="ThisControl">
+    
+    <UserControl.Resources>
+        <converters:AdaptiveWidthConverter x:Key="AdaptiveWidthConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:LocationEditViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Верхняя панель -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" Padding="15">
+            <Grid ColumnDefinitions="Auto,*">
+                
+                <!-- Кнопка назад -->
+                <Button Grid.Column="0" 
+                        Command="{Binding CancelCommand}"
+                        Height="35"
+                        Background="Transparent"
+                        BorderBrush="White"
+                        BorderThickness="1"
+                        Foreground="White"
+                        CornerRadius="4"
+                        Padding="12,0"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        HorizontalAlignment="Left"
+                        VerticalContentAlignment="Center">
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover /template/ ContentPresenter">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
+                        </Style>
+                    </Button.Styles>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="←" FontSize="16"/>
+                        <TextBlock Text="Назад" FontSize="14" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Заголовок -->
+                <TextBlock Grid.Column="1" 
+                           Text="Локация" 
+                           FontSize="20" 
+                           FontWeight="Bold" 
+                           Foreground="White" 
+                           HorizontalAlignment="Center" 
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент -->
+        <ScrollViewer Grid.Row="1" 
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Background="{StaticResource BackgroundLightBrush}">
+            
+            <StackPanel Margin="20" 
+                        HorizontalAlignment="Center">
+                
+                <!-- Карточка с формой -->
+                <Border Background="{StaticResource BackgroundWhite}" 
+                        CornerRadius="10" 
+                        Padding="30" 
+                        Margin="0,20,0,0"
+                        Width="{Binding #ThisControl.Bounds.Width, Converter={StaticResource AdaptiveWidthConverter}}"
+                        MaxWidth="500"
+                        BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+                    
+                    <StackPanel Spacing="15">
+                        <TextBlock Text="{Binding Title}" 
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource PrimaryBrush}"/>
+
+                        <!-- Название локации -->
+                        <StackPanel>
+                            <TextBlock Text="Название локации:" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,0,0,5"/>
+                            
+                            <Border BorderBrush="{StaticResource BorderLightBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Background="{StaticResource BackgroundWhite}">
+                                <TextBox Text="{Binding LocationName}" 
+                                         Height="40"
+                                         Padding="10"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         FontSize="14"
+                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                         Watermark="Введите название локации"
+                                         SelectionBrush="{StaticResource PrimaryBrush}"
+                                         CaretBrush="{StaticResource TextPrimaryBrush}">
+                                    <TextBox.Styles>
+                                        <Style Selector="TextBox:focus /template/ Border">
+                                            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                                        </Style>
+                                        <Style Selector="TextBox:pointerover /template/ Border">
+                                            <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                                        </Style>
+                                    </TextBox.Styles>
+                                </TextBox>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Сообщение об ошибке -->
+                        <Border Background="#FFEBEE" 
+                                CornerRadius="5" 
+                                Padding="10"
+                                IsVisible="{Binding HasError}">
+                            <TextBlock Text="{Binding ErrorMessage}" 
+                                       Foreground="#C62828"
+                                       TextWrapping="Wrap"
+                                       FontSize="13"
+                                       HorizontalAlignment="Center"/>
+                        </Border>
+
+                        <!-- Кнопка сохранения -->
+                        <Button Command="{Binding SaveCommand}"
+                                IsEnabled="{Binding !IsLoading}"
+                                Height="45"
+                                Background="{StaticResource PrimaryBrush}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                CornerRadius="4"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center">
+                            <Button.Styles>
+                                <Style Selector="Button:pointerover:enabled /template/ ContentPresenter">
+                                    <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Style>
+                                <Style Selector="Button:disabled /template/ ContentPresenter">
+                                    <Setter Property="Opacity" Value="0.5"/>
+                                </Style>
+                            </Button.Styles>
+                            <TextBlock Text="Сохранить" FontSize="14" FontWeight="SemiBold"/>
+                        </Button>
+
+                        <!-- Индикатор загрузки -->
+                        <ProgressBar IsVisible="{Binding IsLoading}" 
+                                     IsIndeterminate="True" 
+                                     Height="4"
+                                     Foreground="{StaticResource PrimaryBrush}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
