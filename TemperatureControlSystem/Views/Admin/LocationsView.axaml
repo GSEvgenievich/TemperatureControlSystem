@@ -1,0 +1,388 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TemperatureControlSystem.ViewModels.Admin"
+             xmlns:models="using:TemperatureControlSystem.Models"
+             xmlns:converters="clr-namespace:TemperatureControlSystem.Converters;assembly=TemperatureControlSystem"
+             x:Class="TemperatureControlSystem.Views.Admin.LocationsView"
+             Background="{StaticResource BackgroundLightBrush}"
+             x:Name="ThisControl">
+    
+    <UserControl.Resources>
+        <converters:WidthToBoolConverter x:Key="WidthToBoolConverter"/>
+        <converters:ObjectNotEmptyConverter x:Key="ObjectNotEmptyConverter"/>
+    </UserControl.Resources>
+
+    <Design.DataContext>
+        <vm:LocationsViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        
+        <!-- Панель инструментов -->
+        <WrapPanel Grid.Row="0" 
+                   Margin="5,5,5,15" 
+                   ItemSpacing="10" 
+                   LineSpacing="10">
+            
+            <!-- Кнопка Добавить -->
+            <Button Command="{Binding AddLocationCommand}"
+                    Background="{StaticResource SuccessBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#45A049"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="➕" FontSize="14"/>
+                    <TextBlock Text="Добавить" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+            
+            <!-- Кнопка Редактировать -->
+            <Button Command="{Binding EditLocationCommand}"
+                    IsEnabled="{Binding SelectedLocation, Converter={StaticResource ObjectNotEmptyConverter}}"
+                    Background="{StaticResource WarningBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover:enabled /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#F57C00"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                    <Style Selector="Button:disabled /template/ ContentPresenter">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="✏️" FontSize="14"/>
+                    <TextBlock Text="Редактировать" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+            
+            <!-- Кнопка Удалить -->
+            <Button Command="{Binding DeleteLocationCommand}"
+                    IsEnabled="{Binding SelectedLocation, Converter={StaticResource ObjectNotEmptyConverter}}"
+                    Background="{StaticResource DangerBrush}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    CornerRadius="4"
+                    Padding="10"
+                    Cursor="Hand"
+                    HorizontalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                <Button.Styles>
+                    <Style Selector="Button:pointerover:enabled /template/ ContentPresenter">
+                        <Setter Property="Background" Value="#D32F2F"/>
+                        <Setter Property="Foreground" Value="White"/>
+                    </Style>
+                    <Style Selector="Button:disabled /template/ ContentPresenter">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Style>
+                </Button.Styles>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="🗑️" FontSize="14"/>
+                    <TextBlock Text="Удалить" FontSize="14" FontWeight="SemiBold"
+                               IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"/>
+                </StackPanel>
+            </Button>
+        </WrapPanel>
+
+        <!-- ДЕСКТОП ВЕРСИЯ - таблица -->
+        <Border Grid.Row="1" 
+                Background="{StaticResource BackgroundWhite}" 
+                CornerRadius="5" 
+                Padding="0"
+                IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Desktop}"
+                BoxShadow="0 4 12 rgba(0,0,0,0.15)">
+    
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Шапка таблицы -->
+                <Border Grid.Row="0" 
+                        Background="{StaticResource PrimaryBrush}" 
+                        Padding="10" 
+                        CornerRadius="5,5,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="50"/>
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <TextBlock Grid.Column="0" 
+                                   Text="ID" 
+                                   FontWeight="Bold" 
+                                   Foreground="White" 
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="1" 
+                                   Text="Название локации" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Left"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="2" 
+                                   Text="Кол-во холодильников" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                        <TextBlock Grid.Column="3" 
+                                   Text="Кол-во измерений" 
+                                   FontWeight="Bold" 
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   FontSize="12"/>
+                    </Grid>
+                </Border>
+
+                <!-- Данные с прокруткой -->
+                <ScrollViewer Grid.Row="1" 
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Background="{StaticResource BackgroundWhite}">
+                    
+                    <ItemsControl ItemsSource="{Binding Locations}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="0"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:LocationDisplayModel}">
+                                <Border Padding="10" 
+                                        BorderBrush="{StaticResource BorderLightBrush}" 
+                                        BorderThickness="1"
+                                        PointerEntered="OnLocationRowPointerEntered"
+                                        PointerExited="OnLocationRowPointerExited"
+                                        PointerPressed="OnLocationRowPointerPressed"
+                                        Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="50"/>
+                                            <ColumnDefinition Width="3*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- ID -->
+                                        <TextBlock Grid.Column="0" 
+                                                   Text="{Binding LocationId}" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="{StaticResource PrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontSize="12"/>
+                                        
+                                        <!-- Название локации -->
+                                        <TextBlock Grid.Column="1" 
+                                                   Text="{Binding LocationName}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Left"
+                                                   FontSize="12"
+                                                   TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <ToolTip.Tip>
+                                                <ToolTip Content="{Binding LocationName}" />
+                                            </ToolTip.Tip>
+                                        </TextBlock>
+                                        
+                                        <!-- Количество холодильников -->
+                                        <TextBlock Grid.Column="2" 
+                                                   Text="{Binding RefrigeratorsCount}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                        
+                                        <!-- Количество измерений -->
+                                        <TextBlock Grid.Column="3" 
+                                                   Text="{Binding MeasurementsCount}" 
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="12"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- МОБИЛЬНАЯ ВЕРСИЯ - карточки с обработчиками -->
+        <ScrollViewer Grid.Row="1" 
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding #ThisControl.Bounds.Width, Converter={StaticResource WidthToBoolConverter}, ConverterParameter=Mobile}"
+                      Margin="0,0,0,15">
+            
+            <StackPanel Spacing="10">
+                <ItemsControl ItemsSource="{Binding Locations}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="8"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+            
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:LocationDisplayModel}">
+                            <!-- Карточка с обработчиками -->
+                            <Border Padding="12"
+                                    BorderBrush="{StaticResource BorderLightBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Background="{StaticResource BackgroundWhite}"
+                                    BoxShadow="0 2 5 rgba(0,0,0,0.05)"
+                                    PointerEntered="OnLocationRowPointerEntered"
+                                    PointerExited="OnLocationRowPointerExited"
+                                    PointerPressed="OnLocationRowPointerPressed">
+                        
+                                <StackPanel Spacing="8">
+                                    <!-- Верхняя строка: ID -->
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Border Grid.Column="0" 
+                                                Background="#F0F0F0" 
+                                                CornerRadius="3" 
+                                                Padding="4,2"
+                                                HorizontalAlignment="Left">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <TextBlock Grid.Column="0" Text="ID:" 
+                                                           Foreground="{StaticResource TextSecondaryBrush}" 
+                                                           Margin="0,0,10,0"
+                                                           FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding LocationId}" 
+                                                           Foreground="{StaticResource TextPrimaryBrush}" 
+                                                           FontWeight="SemiBold"
+                                                           FontSize="12"/>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Название локации -->
+                                    <TextBlock Text="{Binding LocationName}" 
+                                               Foreground="{StaticResource TextPrimaryBrush}" 
+                                               FontSize="16" 
+                                               FontWeight="SemiBold"/>
+
+                                    <!-- Статистика -->
+                                    <Grid ColumnDefinitions="*,*">
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Text="Холодильники:" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                                       FontSize="11"/>
+                                            <TextBlock Text="{Binding RefrigeratorsCount}" 
+                                                       Foreground="{StaticResource PrimaryBrush}" 
+                                                       FontSize="16" 
+                                                       FontWeight="Bold"/>
+                                        </StackPanel>
+                                
+                                        <StackPanel Grid.Column="1" Spacing="2">
+                                            <TextBlock Text="Измерения:" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" 
+                                                       FontSize="11"/>
+                                            <TextBlock Text="{Binding MeasurementsCount}" 
+                                                       Foreground="{StaticResource PrimaryBrush}" 
+                                                       FontSize="16" 
+                                                       FontWeight="Bold"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Панель поиска -->
+        <Border Grid.Row="2" 
+                Background="#F0F0F0" 
+                CornerRadius="5" 
+                Padding="10" 
+                Margin="0,15,0,0">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" 
+                           Text="🔍" 
+                           Foreground="{StaticResource PrimaryBrush}" 
+                           FontSize="18" 
+                           VerticalAlignment="Center" 
+                           Margin="0,0,10,0"/>
+                
+                <Border Grid.Column="1"
+                        BorderBrush="{StaticResource BorderLightBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Background="{StaticResource BackgroundWhite}"
+                        HorizontalAlignment="Stretch">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Height="30"
+                             Padding="5"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="{StaticResource TextPrimaryBrush}"
+                             Watermark="Поиск по названию локации..."
+                             SelectionBrush="{StaticResource PrimaryBrush}"
+                             CaretBrush="{StaticResource TextPrimaryBrush}"
+                             HorizontalAlignment="Stretch"
+                             HorizontalContentAlignment="Left">
+                        <TextBox.Styles>
+                            <Style Selector="TextBox:focus /template/ Border">
+                                <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                            </Style>
+                            <Style Selector="TextBox:pointerover /template/ Border">
+                                <Setter Property="Background" Value="{StaticResource BackgroundWhite}"/>
+                            </Style>
+                        </TextBox.Styles>
+                    </TextBox>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Индикатор загрузки -->
+        <Grid Grid.RowSpan="3" 
+              Background="#80000000" 
+              IsVisible="{Binding IsLoading}"
+              HorizontalAlignment="Stretch" 
+              VerticalAlignment="Stretch">
+            <Border HorizontalAlignment="Center" 
+                    VerticalAlignment="Center"
+                    Background="{StaticResource BackgroundWhite}" 
+                    CornerRadius="10" 
+                    Padding="20">
+                <StackPanel>
+                    <ProgressBar IsIndeterminate="True" 
+                                 Width="200" 
+                                 Height="4"
+                                 Foreground="{StaticResource PrimaryBrush}"/>
+                    <TextBlock Text="Загрузка..." 
+                               Foreground="{StaticResource TextPrimaryBrush}" 
+                               Margin="0,10,0,0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
